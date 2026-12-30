@@ -1,0 +1,2 @@
+# Runtime uses Python 3.11+ standard library only (zero external runtime dependencies).
+pytest>=8.0.0
