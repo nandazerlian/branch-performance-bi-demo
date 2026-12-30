@@ -459,6 +459,149 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     color: var(--muted);
     font-size: 12.5px;
   }
+  /* Detail Per Cabang (Tab 3 Scorecard) */
+  .detail-header-strip {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--navy);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .dh-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .dh-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .nav-btn {
+    border: 1px solid var(--border);
+    background: #FFFFFF;
+    color: var(--navy);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 11px;
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .nav-btn:hover { border-color: var(--navy); background: var(--navy-soft); }
+  .nav-btn-primary {
+    border: 1px solid var(--navy);
+    background: var(--navy);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 10px;
+  }
+  .nav-btn-primary:hover { background: #162C49; }
+  .meta-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 6px;
+    background: var(--subtle);
+    border: 1px solid var(--border);
+    color: var(--body);
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .detail-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .seg-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 12px;
+  }
+  .seg-bar-row {
+    background: var(--subtle);
+    border: 1px solid var(--border-soft);
+    border-radius: 6px;
+    padding: 7px 10px;
+  }
+  .seg-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 4px;
+    font-size: 12px;
+  }
+  .seg-track {
+    height: 8px;
+    background: #E2E8F0;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .seg-fill { height: 100%; border-radius: 4px; }
+  .diag-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--green);
+    border-radius: 8px;
+    padding: 13px 16px;
+  }
+  .diag-card.warn { border-top-color: var(--amber); }
+  .diag-card.risk { border-top-color: var(--red); }
+  .diag-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 8px;
+  }
+  .diag-list li {
+    font-size: 12.6px;
+    color: var(--body);
+    padding-left: 14px;
+    position: relative;
+    line-height: 1.45;
+  }
+  .diag-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 7px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+  }
+  .diag-card.warn .diag-list li::before { background: var(--amber); }
+  .diag-card.risk .diag-list li::before { background: var(--red); }
+  tr.row-dim td { opacity: 0.45; }
+  tfoot td {
+    padding: 9px 9px;
+    border-top: 2px solid var(--navy);
+    background: var(--subtle);
+    font-weight: 800;
+    color: var(--ink);
+    white-space: nowrap;
+  }
   .back-link {
     font-size: 12px;
     font-weight: 700;
@@ -488,15 +631,16 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
   @media (max-width: 1120px) {
     .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+    .detail-kpi-grid { grid-template-columns: repeat(2, 1fr); }
     .grid-2, .grid-equal, .branch-layout { grid-template-columns: 1fr; }
   }
   @media (max-width: 680px) {
-    .kpi-grid { grid-template-columns: 1fr 1fr; }
+    .kpi-grid, .detail-kpi-grid { grid-template-columns: 1fr 1fr; }
     .topbar-inner, .filter-inner, main, footer { padding-left: 12px; padding-right: 12px; }
     .kpi-val { font-size: 17px; }
   }
   @media (max-width: 440px) {
-    .kpi-grid { grid-template-columns: 1fr; }
+    .kpi-grid, .detail-kpi-grid { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -523,6 +667,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <div class="tabs" role="tablist">
       <button class="tab-btn active" id="tabOverview" data-tab="overview">Overview Manajemen</button>
       <button class="tab-btn" id="tabBranches" data-tab="branches">Monitoring 15 Cabang</button>
+      <button class="tab-btn" id="tabBranchDetail" data-tab="detail">Detail Per Cabang</button>
     </div>
     <div class="controls">
       <div class="ctrl-group">
@@ -548,7 +693,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
 <main>
   <!-- KPI STRIP -->
-  <section class="kpi-grid" aria-label="Ringkasan KPI">
+  <section class="kpi-grid" id="globalKpiGrid" aria-label="Ringkasan KPI">
     <div class="kpi-card">
       <span class="kpi-label">Realisasi Pendapatan</span>
       <div class="kpi-val num" id="kpiActual">-</div>
@@ -715,6 +860,143 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         </div>
         <div style="font-size:11.5px;font-weight:700;color:#475569;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.04em;">Tren 12 Bulan (Target vs Realisasi)</div>
         <div id="detailChart"></div>
+        <button type="button" class="nav-btn-primary" id="openFullDetailBtn">Buka Detail Lengkap &#8594;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: DETAIL PER CABANG (FULL-WIDTH SCORECARD) -->
+  <div class="view-panel" id="panelBranchDetail">
+    <div class="detail-header-strip">
+      <div class="dh-left">
+        <button type="button" class="nav-btn" id="prevBranchBtn">&#8592; Sebelumnya</button>
+        <select id="detailBranchSel" aria-label="Pilih Cabang"></select>
+        <button type="button" class="nav-btn" id="nextBranchBtn">Berikutnya &#8594;</button>
+      </div>
+      <div class="dh-right">
+        <span class="meta-pill" id="detailRegBadge">Regional -</span>
+        <span class="meta-pill num" id="detailRankBadge">Peringkat #1 / 15 Nasional</span>
+        <span class="pill pill-track" id="detailStatusBadge">-</span>
+      </div>
+    </div>
+
+    <section class="detail-kpi-grid" aria-label="KPI Scorecard Cabang">
+      <div class="kpi-card">
+        <span class="kpi-label">Realisasi Pendapatan</span>
+        <div class="kpi-val num" id="scActual">-</div>
+        <div class="kpi-sub"><span id="scTarget">Target -</span><span id="scAchv" class="num" style="white-space:nowrap;">-</span></div>
+        <div class="mini-bar"><div class="mini-fill" id="scAchvBar" style="width:0%"></div></div>
+      </div>
+      <div class="kpi-card teal">
+        <span class="kpi-label">Laba Operasi &amp; Margin</span>
+        <div class="kpi-val num" id="scProfit">-</div>
+        <div class="kpi-sub"><span id="scMarginLabel">Margin -</span><span id="scMarginVsReg" class="num" style="white-space:nowrap;">-</span></div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Gap vs Target</span>
+        <div class="kpi-val num" id="scGap">-</div>
+        <div class="kpi-sub"><span>Selisih vs Rencana</span><span id="scGapVsReg" class="num" style="white-space:nowrap;">-</span></div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Rasio OpEx / Pendapatan</span>
+        <div class="kpi-val num" id="scOpexRatio">-</div>
+        <div class="kpi-sub"><span id="scOpexNom">OpEx -</span><span id="scOpexVsReg" class="num" style="white-space:nowrap;">-</span></div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Kualitas Kolektibilitas &amp; PAR-30</span>
+        <div class="kpi-val num" id="scColl">-</div>
+        <div class="kpi-sub"><span id="scPar30">PAR-30 -</span><span id="scParVsLimit" class="num" style="white-space:nowrap;">Batas 3,50%</span></div>
+      </div>
+      <div class="kpi-card green">
+        <span class="kpi-label">Kontribusi ke Regional</span>
+        <div class="kpi-val num" id="scShareReg">-</div>
+        <div class="kpi-sub"><span id="scShareRegSub">Dari Regional -</span><span id="scShareNat" class="num" style="white-space:nowrap;">-</span></div>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Tren 12 Bulan Cabang (Target vs Realisasi &amp; Margin %)</div>
+            <div class="panel-meta" id="scChartSubtitle">-</div>
+          </div>
+          <div class="legend">
+            <span class="lg-item"><span class="lg-swatch" style="background:#CBD5E1"></span>Target</span>
+            <span class="lg-item"><span class="lg-swatch" style="background:#1E3A5F"></span>Realisasi</span>
+            <span class="lg-item"><span class="lg-swatch" style="background:#0F766E;height:3px;"></span>Margin %</span>
+          </div>
+        </div>
+        <div id="scDualChart" style="width:100%;overflow-x:auto;"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Breakdown 3 Segmen Bisnis</div>
+            <div class="panel-meta" id="scSegPeriodMeta">Periode FY 2026</div>
+          </div>
+          <span class="recon-pill" style="font-size:10.5px;padding:2px 8px;white-space:nowrap;">Total 3 Segmen = 100% Cabang (Diff 0,0000)</span>
+        </div>
+        <div class="seg-list" id="scSegBars"></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Segmen</th>
+                <th class="r">Target</th>
+                <th class="r">Realisasi</th>
+                <th class="r">Achv %</th>
+                <th class="r">Margin</th>
+                <th class="r">Porsi</th>
+              </tr>
+            </thead>
+            <tbody id="scSegTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-equal" style="margin-bottom:14px;">
+      <div class="diag-card">
+        <div class="panel-title" style="color:#047857;">Kekuatan Utama</div>
+        <div class="panel-meta">Diagnosis deterministik berbasis indikator periode aktif</div>
+        <ul class="diag-list" id="scStrengthList"></ul>
+      </div>
+      <div class="diag-card warn" id="scRiskCard">
+        <div class="panel-title" id="scRiskTitle" style="color:#B45309;">Titik Rawan &amp; Prioritas Tindak Lanjut</div>
+        <div class="panel-meta">Rekomendasi operasional berbasis aturan (0 AI / lokal)</div>
+        <ul class="diag-list" id="scRiskList"></ul>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title" id="scMonthlyTitle">Rincian Kinerja Bulanan Jan - Des 2026</div>
+          <div class="panel-meta">Baris redup berada di luar filter periode aktif; footer selalu menampilkan akumulasi FY 2026</div>
+        </div>
+        <span class="meta-pill num" id="scMonthlyRecon">Sum Bulanan = FY Cabang (0,0000)</span>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Bulan</th>
+              <th class="r">Target</th>
+              <th class="r">Realisasi</th>
+              <th class="r">Gap</th>
+              <th class="r">Achv %</th>
+              <th class="r">OpEx</th>
+              <th class="r">Laba Operasi</th>
+              <th class="r">Margin %</th>
+              <th class="r">PAR-30 %</th>
+              <th class="c">Status</th>
+            </tr>
+          </thead>
+          <tbody id="scMonthlyBody"></tbody>
+          <tfoot id="scMonthlyFoot"></tfoot>
+        </table>
       </div>
     </div>
   </div>
@@ -722,7 +1004,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
 <footer>
   <div><strong>Clean-Room Portfolio Demo:</strong> 100% Data Sintetis Fiktif (PT Nusantara Sejahtera Fiktif Tbk / NSFT). Tidak memuat data internal perusahaan nyata.</div>
-  <div><strong>Recon 3-Tier:</strong> 15 Cabang = 5 Regional = Total Manajemen (0,0000) &bull; Zero-Server Offline HTML</div>
+  <div><strong>Recon 4-Tier:</strong> 3 Segmen x 15 Cabang = 5 Regional = Total Manajemen (0,0000) &bull; Zero-Server Offline HTML</div>
 </footer>
 
 <script>
@@ -1005,8 +1287,7 @@ function renderOutlierTables(branches) {
 
   document.querySelectorAll("#panelOverview tr.clickable").forEach(tr => {
     tr.addEventListener("click", () => {
-      state.selectedBranch = tr.dataset.bcode;
-      setTab("branches");
+      openBranchDetail(tr.dataset.bcode);
     });
   });
 }
@@ -1049,6 +1330,9 @@ function renderBranchTable(branches) {
       state.selectedBranch = tr.dataset.bcode;
       renderBranchTable(branches);
       renderBranchDetail(branches);
+    });
+    tr.addEventListener("dblclick", () => {
+      openBranchDetail(tr.dataset.bcode);
     });
   });
 }
@@ -1103,12 +1387,347 @@ function renderBranchDetail(branches) {
     </div>`;
 }
 
+function getPeriodLabel() {
+  const map = {
+    FY: "FY 2026 (Jan - Des)",
+    Q1: "Q1 2026 (Jan - Mar)",
+    Q2: "Q2 2026 (Apr - Jun)",
+    Q3: "Q3 2026 (Jul - Sep)",
+    Q4: "Q4 2026 (Okt - Des)",
+    M12: "Des 2026"
+  };
+  return map[state.period] || "FY 2026";
+}
+
+function openBranchDetail(branchCode) {
+  if (MART.branches_fy.some(x => x.branch_code === branchCode)) {
+    state.selectedBranch = branchCode;
+  }
+  const sel = document.getElementById("detailBranchSel");
+  if (sel) sel.value = state.selectedBranch;
+  setTab("detail");
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function aggregateBranchFromRows(rows) {
+  const t = rows.reduce((s, x) => s + x.target_rev, 0);
+  const a = rows.reduce((s, x) => s + x.actual_rev, 0);
+  const op = rows.reduce((s, x) => s + x.opex, 0);
+  const pr = rows.reduce((s, x) => s + x.operating_profit, 0);
+  const par = rows.length ? rows.reduce((s, x) => s + x.par30_pct, 0) / rows.length : 0;
+  const achv = t ? (a / t) * 100 : 0;
+  const margin = a ? (pr / a) * 100 : 0;
+  const opexRatio = a ? (op / a) * 100 : 0;
+  return {
+    target_rev: Number(t.toFixed(2)),
+    actual_rev: Number(a.toFixed(2)),
+    opex: Number(op.toFixed(2)),
+    operating_profit: Number(pr.toFixed(2)),
+    gap_rev: Number((a - t).toFixed(2)),
+    achievement_pct: achv,
+    margin_pct: margin,
+    opex_ratio_pct: opexRatio,
+    par30_pct: par,
+    collectibility_pct: 100 - par,
+    status: classify(achv, par)
+  };
+}
+
+function renderBranchScorecard() {
+  const allBranchesPeriod = aggregateBranches(
+    MART.monthly_records.filter(r => (PERIOD_MONTHS[state.period] || PERIOD_MONTHS.FY).includes(r.month_idx))
+  );
+  const meta = MART.branches_fy.find(x => x.branch_code === state.selectedBranch) || MART.branches_fy[0];
+  state.selectedBranch = meta.branch_code;
+  const selEl = document.getElementById("detailBranchSel");
+  if (selEl && selEl.value !== meta.branch_code) selEl.value = meta.branch_code;
+
+  const allowedMonths = new Set(PERIOD_MONTHS[state.period] || PERIOD_MONTHS.FY);
+  const bMonthlyAll = MART.monthly_records
+    .filter(r => r.branch_code === meta.branch_code)
+    .sort((x, y) => x.month_idx - y.month_idx);
+  const bMonthlyPeriod = bMonthlyAll.filter(r => allowedMonths.has(r.month_idx));
+  const b = aggregateBranchFromRows(bMonthlyPeriod);
+
+  // Regional & National benchmarks for active period
+  const regBranches = allBranchesPeriod.filter(x => x.regional_code === meta.regional_code);
+  const regTarget = regBranches.reduce((s, x) => s + x.target_rev, 0);
+  const regActual = regBranches.reduce((s, x) => s + x.actual_rev, 0);
+  const regOpex = regBranches.reduce((s, x) => s + x.opex, 0);
+  const regProfit = regBranches.reduce((s, x) => s + x.operating_profit, 0);
+  const regAchv = regTarget ? (regActual / regTarget) * 100 : 0;
+  const regMargin = regActual ? (regProfit / regActual) * 100 : 0;
+  const regOpexRatio = regActual ? (regOpex / regActual) * 100 : 0;
+  const regPar = regActual ? regBranches.reduce((s, x) => s + x.par30_pct * x.actual_rev, 0) / regActual : 0;
+  const regGapAvg = regBranches.length ? (regActual - regTarget) / regBranches.length : 0;
+  const natActual = allBranchesPeriod.reduce((s, x) => s + x.actual_rev, 0);
+
+  const natRanked = [...allBranchesPeriod].sort((x, y) => y.achievement_pct - x.achievement_pct);
+  const natRank = natRanked.findIndex(x => x.branch_code === meta.branch_code) + 1;
+  const regRanked = [...regBranches].sort((x, y) => y.achievement_pct - x.achievement_pct);
+  const regRank = regRanked.findIndex(x => x.branch_code === meta.branch_code) + 1;
+
+  // Header strip badges
+  document.getElementById("detailRegBadge").textContent = `Regional ${meta.regional_name}`;
+  document.getElementById("detailRankBadge").textContent = `Peringkat #${natRank} / ${allBranchesPeriod.length} Nasional \u2022 #${regRank} / ${regBranches.length} Regional`;
+  const stBadge = document.getElementById("detailStatusBadge");
+  stBadge.textContent = b.status;
+  stBadge.className = pillClass(b.status);
+
+  // 6 KPI tiles
+  document.getElementById("scActual").textContent = fmtRp(b.actual_rev);
+  document.getElementById("scTarget").textContent = `Target ${fmtRp(b.target_rev)}`;
+  const scAchv = document.getElementById("scAchv");
+  const dAchv = b.achievement_pct - regAchv;
+  scAchv.textContent = `${fmtPct(b.achievement_pct, 1)} (${dAchv >= 0 ? "+" : ""}${fmtNum(dAchv, 1)} pp vs Reg)`;
+  scAchv.className = "num " + (b.achievement_pct >= 100 ? "delta-pos" : b.achievement_pct >= 95 ? "delta-warn" : "delta-neg");
+  const scBar = document.getElementById("scAchvBar");
+  scBar.style.width = `${Math.min(100, b.achievement_pct)}%`;
+  scBar.style.background = barColor(b.achievement_pct, b.status);
+
+  document.getElementById("scProfit").textContent = fmtRp(b.operating_profit);
+  document.getElementById("scMarginLabel").textContent = `Margin ${fmtPct(b.margin_pct, 1)}`;
+  const dMargin = b.margin_pct - regMargin;
+  const scMvr = document.getElementById("scMarginVsReg");
+  scMvr.textContent = `${dMargin >= 0 ? "+" : ""}${fmtNum(dMargin, 1)} pp vs Reg`;
+  scMvr.className = "num " + (dMargin >= 0 ? "delta-pos" : "delta-neg");
+
+  const scGap = document.getElementById("scGap");
+  scGap.textContent = `${b.gap_rev >= 0 ? "+" : ""}${fmtNum(b.gap_rev, 1)} M`;
+  scGap.style.color = b.gap_rev >= 0 ? "#047857" : "#B91C1C";
+  const scGvr = document.getElementById("scGapVsReg");
+  scGvr.textContent = `Avg Reg ${regGapAvg >= 0 ? "+" : ""}${fmtNum(regGapAvg, 1)} M`;
+  scGvr.className = "num " + (b.gap_rev >= regGapAvg ? "delta-pos" : "delta-neg");
+
+  document.getElementById("scOpexRatio").textContent = fmtPct(b.opex_ratio_pct, 1);
+  document.getElementById("scOpexNom").textContent = `OpEx ${fmtRp(b.opex)}`;
+  const dOpex = b.opex_ratio_pct - regOpexRatio;
+  const scOvr = document.getElementById("scOpexVsReg");
+  scOvr.textContent = `${dOpex >= 0 ? "+" : ""}${fmtNum(dOpex, 1)} pp vs Reg`;
+  scOvr.className = "num " + (dOpex <= 0 ? "delta-pos" : "delta-neg");
+
+  document.getElementById("scColl").textContent = fmtPct(b.collectibility_pct, 2);
+  document.getElementById("scPar30").textContent = `PAR-30 ${fmtPct(b.par30_pct, 2)} (Reg ${fmtPct(regPar, 2)})`;
+  const scPvl = document.getElementById("scParVsLimit");
+  const parDiffLimit = b.par30_pct - 3.5;
+  scPvl.textContent = parDiffLimit > 0 ? `+${fmtNum(parDiffLimit, 2)} pp di atas 3,50%` : `Aman (batas 3,50%)`;
+  scPvl.className = "num " + (b.par30_pct > 3.5 ? "delta-neg" : b.par30_pct <= 2.5 ? "delta-pos" : "delta-warn");
+
+  const shareReg = regActual ? (b.actual_rev / regActual) * 100 : 0;
+  const shareNat = natActual ? (b.actual_rev / natActual) * 100 : 0;
+  document.getElementById("scShareReg").textContent = fmtPct(shareReg, 1);
+  document.getElementById("scShareRegSub").textContent = `Dari ${meta.regional_name} (${fmtRp(regActual)})`;
+  document.getElementById("scShareNat").textContent = `${fmtPct(shareNat, 1)} Nasional`;
+
+  // Dual-axis 12-month chart: Target vs Realisasi bars + Margin % line
+  document.getElementById("scChartSubtitle").textContent = `${meta.branch_name} (${meta.branch_code}) \u2022 12 Bulan 2026 (Periode aktif disorot)`;
+  const W = 720, H = 268, padL = 48, padR = 44, padT = 18, padB = 34;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const maxVal = Math.max(...bMonthlyAll.map(d => Math.max(d.target_rev, d.actual_rev))) * 1.16;
+  const barStep = plotW / 12;
+  const barW = Math.min(18, barStep * 0.34);
+
+  const mVals = bMonthlyAll.map(d => d.margin_pct);
+  const mMin = Math.floor(Math.min(...mVals) - 2);
+  const mMax = Math.ceil(Math.max(...mVals) + 2);
+  const mSpan = Math.max(4, mMax - mMin);
+
+  let grid = "";
+  for (let i = 0; i <= 4; i++) {
+    const val = (maxVal / 4) * i;
+    const y = padT + plotH - (val / maxVal) * plotH;
+    grid += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#E2E8F0" stroke-width="1"/>`;
+    grid += `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#64748B">${fmtNum(val, 1)}</text>`;
+  }
+  for (let i = 0; i <= 2; i++) {
+    const mv = mMin + (mSpan / 2) * i;
+    const y = padT + plotH - ((mv - mMin) / mSpan) * plotH;
+    grid += `<text x="${W - padR + 8}" y="${(y + 4).toFixed(1)}" font-size="10.5" fill="#0F766E">${fmtNum(mv, 0)}%</text>`;
+  }
+
+  let bars = "";
+  const linePts = [];
+  bMonthlyAll.forEach((d, i) => {
+    const cx = padL + i * barStep + barStep / 2;
+    const inPeriod = allowedMonths.has(d.month_idx);
+    const op = inPeriod ? 1 : 0.28;
+    const ht = (d.target_rev / maxVal) * plotH;
+    const ha = (d.actual_rev / maxVal) * plotH;
+    bars += `<rect x="${(cx - barW - 1.5).toFixed(1)}" y="${(padT + plotH - ht).toFixed(1)}" width="${barW.toFixed(1)}" height="${ht.toFixed(1)}" rx="2" fill="#CBD5E1" opacity="${op}"><title>${d.month} Target: ${fmtRp(d.target_rev)}</title></rect>`;
+    bars += `<rect x="${(cx + 1.5).toFixed(1)}" y="${(padT + plotH - ha).toFixed(1)}" width="${barW.toFixed(1)}" height="${ha.toFixed(1)}" rx="2" fill="#1E3A5F" opacity="${op}"><title>${d.month} Realisasi: ${fmtRp(d.actual_rev)} (${fmtPct(d.achievement_pct, 1)})</title></rect>`;
+    bars += `<text x="${cx.toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="11" font-weight="${inPeriod ? 700 : 400}" fill="${inPeriod ? '#0F172A' : '#94A3B8'}">${d.month}</text>`;
+    const ly = padT + plotH - ((d.margin_pct - mMin) / mSpan) * plotH;
+    linePts.push({ x: cx, y: ly, inPeriod, margin: d.margin_pct, month: d.month });
+  });
+  const pathD = linePts.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+  const dots = linePts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.2" fill="#FFFFFF" stroke="#0F766E" stroke-width="2" opacity="${p.inPeriod ? 1 : 0.35}"><title>${p.month} Margin: ${fmtPct(p.margin, 1)}</title></circle>`).join("");
+  document.getElementById("scDualChart").innerHTML =
+    `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" style="min-width:520px;display:block;">${grid}${bars}<path d="${pathD}" fill="none" stroke="#0F766E" stroke-width="2.2"/>${dots}</svg>`;
+
+  // 3-Segment breakdown for active period
+  document.getElementById("scSegPeriodMeta").textContent = `Periode ${getPeriodLabel()}`;
+  const segRowsPeriod = MART.branch_segments_monthly.filter(
+    r => r.branch_code === meta.branch_code && allowedMonths.has(r.month_idx)
+  );
+  const segMap = new Map();
+  for (const r of segRowsPeriod) {
+    let s = segMap.get(r.segment_code);
+    if (!s) {
+      s = { segment_code: r.segment_code, segment_name: r.segment_name, target_rev: 0, actual_rev: 0, opex: 0, operating_profit: 0 };
+      segMap.set(r.segment_code, s);
+    }
+    s.target_rev += r.target_rev;
+    s.actual_rev += r.actual_rev;
+    s.opex += r.opex;
+    s.operating_profit += r.operating_profit;
+  }
+  const segColors = { "SEG-A": "#1E3A5F", "SEG-B": "#0F766E", "SEG-C": "#475569" };
+  const segs = Array.from(segMap.values()).sort((x, y) => x.segment_code.localeCompare(y.segment_code)).map(s => {
+    const achv = s.target_rev ? (s.actual_rev / s.target_rev) * 100 : 0;
+    const margin = s.actual_rev ? (s.operating_profit / s.actual_rev) * 100 : 0;
+    const share = b.actual_rev ? (s.actual_rev / b.actual_rev) * 100 : 0;
+    return { ...s, achievement_pct: achv, margin_pct: margin, share_pct: share };
+  });
+
+  document.getElementById("scSegBars").innerHTML = segs.map(s => {
+    const col = segColors[s.segment_code] || "#1E3A5F";
+    return `<div class="seg-bar-row">
+      <div class="seg-top">
+        <span><strong>${s.segment_name}</strong> <span style="color:#64748B;">(${s.segment_code})</span></span>
+        <span class="num"><strong>${fmtRp(s.actual_rev)}</strong> &bull; ${fmtPct(s.share_pct, 1)}</span>
+      </div>
+      <div class="seg-track"><div class="seg-fill" style="width:${Math.min(100, s.share_pct).toFixed(1)}%;background:${col};"></div></div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("scSegTableBody").innerHTML = segs.map(s => {
+    const col = s.achievement_pct >= 102 ? "#047857" : s.achievement_pct < 95 ? "#B91C1C" : "#1E3A5F";
+    return `<tr>
+      <td><strong>${s.segment_name}</strong></td>
+      <td class="r num">${fmtNum(s.target_rev, 1)}</td>
+      <td class="r num"><strong>${fmtNum(s.actual_rev, 1)}</strong></td>
+      <td class="r num" style="font-weight:700;color:${col}">${fmtPct(s.achievement_pct, 1)}</td>
+      <td class="r num">${fmtPct(s.margin_pct, 1)}</td>
+      <td class="r num">${fmtPct(s.share_pct, 1)}</td>
+    </tr>`;
+  }).join("");
+
+  // Deterministic diagnosis & action items
+  const strengths = [];
+  const risks = [];
+  const bestSeg = [...segs].sort((x, y) => y.achievement_pct - x.achievement_pct)[0];
+  const weakSeg = [...segs].sort((x, y) => x.achievement_pct - y.achievement_pct)[0];
+  const bestMonth = [...bMonthlyPeriod].sort((x, y) => y.achievement_pct - x.achievement_pct)[0];
+  const worstMonth = [...bMonthlyPeriod].sort((x, y) => x.achievement_pct - y.achievement_pct)[0];
+
+  if (b.achievement_pct >= 100) {
+    strengths.push(`Pencapaian pendapatan melampaui target (${fmtPct(b.achievement_pct, 1)}, selisih +${fmtNum(b.gap_rev, 1)} M).`);
+  } else if (b.achievement_pct >= regAchv) {
+    strengths.push(`Pencapaian ${fmtPct(b.achievement_pct, 1)} tetap unggul +${fmtNum(b.achievement_pct - regAchv, 1)} pp dibanding rata-rata Regional ${meta.regional_name}.`);
+  }
+  if (b.margin_pct >= regMargin) {
+    strengths.push(`Margin operasi ${fmtPct(b.margin_pct, 1)} lebih efisien (+${fmtNum(b.margin_pct - regMargin, 1)} pp vs rata-rata regional ${fmtPct(regMargin, 1)}).`);
+  }
+  if (b.par30_pct <= 2.5) {
+    strengths.push(`Kualitas portofolio sangat terjaga dengan PAR-30 ${fmtPct(b.par30_pct, 2)} (kolektibilitas ${fmtPct(b.collectibility_pct, 2)}).`);
+  }
+  if (bestSeg) {
+    strengths.push(`Segmen pendorong utama: ${bestSeg.segment_name} dengan capaian ${fmtPct(bestSeg.achievement_pct, 1)} dan margin ${fmtPct(bestSeg.margin_pct, 1)}.`);
+  }
+  if (bestMonth && strengths.length < 3) {
+    strengths.push(`Performa bulanan terbaik terjadi pada ${bestMonth.month} 2026 (${fmtPct(bestMonth.achievement_pct, 1)}, realisasi ${fmtRp(bestMonth.actual_rev)}).`);
+  }
+
+  if (b.achievement_pct < 95) {
+    risks.push(`Pendapatan masih di bawah ambang 95% (${fmtPct(b.achievement_pct, 1)}, gap ${fmtNum(b.gap_rev, 1)} M): jadwalkan review pipeline mingguan bersama kepala cabang.`);
+  } else if (b.achievement_pct < 100) {
+    risks.push(`Selisih tipis ${fmtNum(Math.abs(b.gap_rev), 1)} M terhadap target (${fmtPct(b.achievement_pct, 1)}): dorong konversi akuisisi akhir kuartal.`);
+  }
+  if (b.par30_pct > 3.5) {
+    risks.push(`PAR-30 ${fmtPct(b.par30_pct, 2)} melewati batas 3,50%: prioritaskan penagihan dini akun menunggak dan perketat seleksi awal.`);
+  } else if (b.par30_pct > 2.8) {
+    risks.push(`PAR-30 ${fmtPct(b.par30_pct, 2)} mulai mendekati batas 3,50%: pantau rasio roll-rate bulanan secara berkala.`);
+  }
+  if (b.opex_ratio_pct > regOpexRatio + 0.8) {
+    risks.push(`Rasio OpEx ${fmtPct(b.opex_ratio_pct, 1)} lebih tinggi +${fmtNum(b.opex_ratio_pct - regOpexRatio, 1)} pp dari rata-rata regional: tinjau pos biaya tetap dan lembur cabang.`);
+  }
+  if (weakSeg && weakSeg.achievement_pct < 98) {
+    risks.push(`Segmen paling tertinggal: ${weakSeg.segment_name} (${fmtPct(weakSeg.achievement_pct, 1)}), alihkan fokus promosi dan cross-selling dari segmen unggulan.`);
+  }
+  if (risks.length === 0) {
+    risks.push(`Tidak ada indikator kritis pada periode aktif. Pertahankan disiplin biaya dan jadikan SOP cabang sebagai acuan rekan regional.`);
+    if (worstMonth) {
+      risks.push(`Bulan paling landai adalah ${worstMonth.month} 2026 (${fmtPct(worstMonth.achievement_pct, 1)}): siapkan program retensi untuk meratakan musiman.`);
+    }
+  }
+
+  document.getElementById("scStrengthList").innerHTML = strengths.slice(0, 4).map(t => `<li>${t}</li>`).join("");
+  document.getElementById("scRiskList").innerHTML = risks.slice(0, 4).map(t => `<li>${t}</li>`).join("");
+  const riskCard = document.getElementById("scRiskCard");
+  const riskTitle = document.getElementById("scRiskTitle");
+  if (b.status === "Watchlist") {
+    riskCard.className = "diag-card risk";
+    riskTitle.style.color = "#B91C1C";
+  } else {
+    riskCard.className = "diag-card warn";
+    riskTitle.style.color = "#B45309";
+  }
+
+  // Full 12-month table + FY Total/Avg footer
+  document.getElementById("scMonthlyTitle").textContent = `Rincian Kinerja Bulanan ${meta.branch_name} (${meta.branch_code}) \u2022 Jan - Des 2026`;
+  document.getElementById("scMonthlyBody").innerHTML = bMonthlyAll.map(r => {
+    const gap = r.actual_rev - r.target_rev;
+    const st = classify(r.achievement_pct, r.par30_pct);
+    const dim = allowedMonths.has(r.month_idx) ? "" : "row-dim";
+    const col = r.achievement_pct >= 102 ? "#047857" : r.achievement_pct < 95 ? "#B91C1C" : "#1E3A5F";
+    return `<tr class="${dim}">
+      <td><strong>${r.month} 2026</strong> <span style="color:#64748B;font-size:11px;">(${r.quarter})</span></td>
+      <td class="r num">${fmtNum(r.target_rev, 2)}</td>
+      <td class="r num"><strong>${fmtNum(r.actual_rev, 2)}</strong></td>
+      <td class="r num" style="color:${gap >= 0 ? '#047857' : '#B91C1C'};font-weight:600">${gap >= 0 ? "+" : ""}${fmtNum(gap, 2)}</td>
+      <td class="r num" style="color:${col};font-weight:700">${fmtPct(r.achievement_pct, 1)}</td>
+      <td class="r num">${fmtNum(r.opex, 2)}</td>
+      <td class="r num">${fmtNum(r.operating_profit, 2)}</td>
+      <td class="r num">${fmtPct(r.margin_pct, 1)}</td>
+      <td class="r num" style="color:${r.par30_pct > 3.5 ? '#B91C1C' : '#334155'}">${fmtPct(r.par30_pct, 2)}</td>
+      <td class="c"><span class="${pillClass(st)}">${st}</span></td>
+    </tr>`;
+  }).join("");
+
+  const fy = aggregateBranchFromRows(bMonthlyAll);
+  const fyCol = fy.achievement_pct >= 102 ? "#047857" : fy.achievement_pct < 95 ? "#B91C1C" : "#1E3A5F";
+  document.getElementById("scMonthlyFoot").innerHTML = `<tr>
+    <td>Total / Rata-rata FY 2026</td>
+    <td class="r num">${fmtNum(fy.target_rev, 2)}</td>
+    <td class="r num">${fmtNum(fy.actual_rev, 2)}</td>
+    <td class="r num" style="color:${fy.gap_rev >= 0 ? '#047857' : '#B91C1C'}">${fy.gap_rev >= 0 ? "+" : ""}${fmtNum(fy.gap_rev, 2)}</td>
+    <td class="r num" style="color:${fyCol}">${fmtPct(fy.achievement_pct, 1)}</td>
+    <td class="r num">${fmtNum(fy.opex, 2)}</td>
+    <td class="r num">${fmtNum(fy.operating_profit, 2)}</td>
+    <td class="r num">${fmtPct(fy.margin_pct, 1)}</td>
+    <td class="r num" style="color:${fy.par30_pct > 3.5 ? '#B91C1C' : '#0F172A'}">${fmtPct(fy.par30_pct, 2)}</td>
+    <td class="c"><span class="${pillClass(fy.status)}">${fy.status}</span></td>
+  </tr>`;
+
+  const fyDiff = Math.abs(fy.actual_rev - meta.actual_rev);
+  document.getElementById("scMonthlyRecon").textContent = `Sum Bulanan = FY Cabang (${fmtNum(fyDiff, 4)})`;
+}
+
 function setTab(tab) {
   state.tab = tab;
   document.getElementById("tabOverview").classList.toggle("active", tab === "overview");
   document.getElementById("tabBranches").classList.toggle("active", tab === "branches");
+  document.getElementById("tabBranchDetail").classList.toggle("active", tab === "detail");
   document.getElementById("panelOverview").classList.toggle("active", tab === "overview");
   document.getElementById("panelBranches").classList.toggle("active", tab === "branches");
+  document.getElementById("panelBranchDetail").classList.toggle("active", tab === "detail");
+  document.getElementById("globalKpiGrid").style.display = tab === "detail" ? "none" : "grid";
+  if (tab === "detail") {
+    history.replaceState(null, "", `#detail=${state.selectedBranch}`);
+  } else if (window.location.hash.startsWith("#detail=")) {
+    history.replaceState(null, "", window.location.pathname + window.location.search);
+  }
 }
 
 function renderAll() {
@@ -1119,6 +1738,7 @@ function renderAll() {
   renderOutlierTables(branches);
   renderBranchTable(branches);
   renderBranchDetail(branches);
+  renderBranchScorecard();
 }
 
 // Initialize selectors & listeners
@@ -1129,6 +1749,36 @@ for (const rg of MART.regionals_fy) {
   opt.textContent = `${rg.regional_name} (${rg.branch_count} cbg)`;
   regSel.appendChild(opt);
 }
+const detailSel = document.getElementById("detailBranchSel");
+for (const br of MART.branches_fy) {
+  const opt = document.createElement("option");
+  opt.value = br.branch_code;
+  opt.textContent = `${br.branch_code} \u2022 ${br.branch_name} (${br.regional_name})`;
+  detailSel.appendChild(opt);
+}
+detailSel.value = state.selectedBranch;
+detailSel.addEventListener("change", e => {
+  state.selectedBranch = e.target.value;
+  if (state.tab === "detail") history.replaceState(null, "", `#detail=${state.selectedBranch}`);
+  renderAll();
+});
+document.getElementById("prevBranchBtn").addEventListener("click", () => {
+  const idx = MART.branches_fy.findIndex(x => x.branch_code === state.selectedBranch);
+  const prevIdx = (idx - 1 + MART.branches_fy.length) % MART.branches_fy.length;
+  state.selectedBranch = MART.branches_fy[prevIdx].branch_code;
+  detailSel.value = state.selectedBranch;
+  history.replaceState(null, "", `#detail=${state.selectedBranch}`);
+  renderAll();
+});
+document.getElementById("nextBranchBtn").addEventListener("click", () => {
+  const idx = MART.branches_fy.findIndex(x => x.branch_code === state.selectedBranch);
+  const nextIdx = (idx + 1) % MART.branches_fy.length;
+  state.selectedBranch = MART.branches_fy[nextIdx].branch_code;
+  detailSel.value = state.selectedBranch;
+  history.replaceState(null, "", `#detail=${state.selectedBranch}`);
+  renderAll();
+});
+document.getElementById("openFullDetailBtn").addEventListener("click", () => openBranchDetail(state.selectedBranch));
 document.getElementById("periodSel").addEventListener("change", e => { state.period = e.target.value; renderAll(); });
 regSel.addEventListener("change", e => { state.regional = e.target.value; renderAll(); });
 document.getElementById("statusFilter").addEventListener("change", e => { state.status = e.target.value; renderAll(); });
@@ -1136,6 +1786,18 @@ document.getElementById("sortSel").addEventListener("change", e => { state.sort 
 document.getElementById("searchBranch").addEventListener("input", e => { state.search = e.target.value; renderAll(); });
 document.getElementById("tabOverview").addEventListener("click", () => setTab("overview"));
 document.getElementById("tabBranches").addEventListener("click", () => setTab("branches"));
+document.getElementById("tabBranchDetail").addEventListener("click", () => { setTab("detail"); renderBranchScorecard(); });
+
+// Support direct deep-link hash #detail=CBG-xx on initial load
+const hashMatch = window.location.hash.match(/^#detail=(CBG-\d{2})$/i);
+if (hashMatch) {
+  const code = hashMatch[1].toUpperCase();
+  if (MART.branches_fy.some(x => x.branch_code === code)) {
+    state.selectedBranch = code;
+    detailSel.value = code;
+  }
+  setTab("detail");
+}
 
 renderAll();
 </script>

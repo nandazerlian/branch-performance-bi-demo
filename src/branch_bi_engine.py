@@ -27,6 +27,12 @@ MONTHS = [
 ]
 SEASONALITY = [0.89, 0.91, 0.97, 0.96, 1.00, 1.03, 0.99, 1.02, 1.04, 1.05, 1.06, 1.08]
 
+SEGMENTS: list[dict[str, Any]] = [
+    {"code": "SEG-A", "name": "Ritel & Mikro", "base_share": 0.50, "opex_weight": 1.12},
+    {"code": "SEG-B", "name": "Komersial & UKM", "base_share": 0.34, "opex_weight": 1.00},
+    {"code": "SEG-C", "name": "Layanan & Fee-Based", "base_share": 0.16, "opex_weight": 0.62},
+]
+
 REGIONALS: list[dict[str, Any]] = [
     {
         "code": "REG-01",
@@ -266,7 +272,140 @@ def generate_mart(seed: int = 20261230) -> dict[str, Any]:
             "par30_pct": m_par30,
         })
 
-    # FY 3-tier reconciliation diffs
+    # Deterministic 3-segment breakdown per (branch, month) using separate RNG
+    # so existing branch/regional/management metrics remain unchanged.
+    seg_rng = random.Random(seed + 101)
+    branch_segments_monthly: list[dict[str, Any]] = []
+    seg_fy_map: dict[tuple[str, str], dict[str, Any]] = {}
+    seg_max_abs_diff = 0.0
+
+    for r in monthly_records:
+        bc = r["branch_code"]
+        rc = r["regional_code"]
+        t_tot = r["target_rev"]
+        a_tot = r["actual_rev"]
+        o_tot = r["opex"]
+        p_tot = r["operating_profit"]
+
+        # Target shares (SEG-A, SEG-B; SEG-C exact residual)
+        st_a = max(0.42, min(0.58, SEGMENTS[0]["base_share"] + seg_rng.uniform(-0.025, 0.025)))
+        st_b = max(0.27, min(0.41, SEGMENTS[1]["base_share"] + seg_rng.uniform(-0.022, 0.022)))
+        t_a = _r2(t_tot * st_a)
+        t_b = _r2(t_tot * st_b)
+        t_c = _r2(t_tot - t_a - t_b)
+
+        # Actual shares with slight variance per segment; weaker branches dip slightly in SEG-B
+        achv_adj_b = -0.014 if r["achievement_pct"] < 95.0 else (0.008 if r["achievement_pct"] >= 102.0 else 0.0)
+        sa_a = max(0.42, min(0.59, st_a + seg_rng.uniform(-0.020, 0.020)))
+        sa_b = max(0.25, min(0.42, st_b + achv_adj_b + seg_rng.uniform(-0.022, 0.022)))
+        a_a = _r2(a_tot * sa_a)
+        a_b = _r2(a_tot * sa_b)
+        a_c = _r2(a_tot - a_a - a_b)
+
+        # OpEx weighted so Layanan & Fee-Based (SEG-C) carries lower OpEx ratio (higher margin)
+        w_a = a_a * SEGMENTS[0]["opex_weight"] * (1.0 + seg_rng.uniform(-0.03, 0.03))
+        w_b = a_b * SEGMENTS[1]["opex_weight"] * (1.0 + seg_rng.uniform(-0.03, 0.03))
+        w_c = a_c * SEGMENTS[2]["opex_weight"] * (1.0 + seg_rng.uniform(-0.03, 0.03))
+        w_sum = w_a + w_b + w_c
+        o_a = _r2(o_tot * (w_a / w_sum))
+        o_b = _r2(o_tot * (w_b / w_sum))
+        o_c = _r2(o_tot - o_a - o_b)
+
+        seg_vals = [
+            (SEGMENTS[0], t_a, a_a, o_a),
+            (SEGMENTS[1], t_b, a_b, o_b),
+            (SEGMENTS[2], t_c, a_c, o_c),
+        ]
+        sum_st = _r2(t_a + t_b + t_c)
+        sum_sa = _r2(a_a + a_b + a_c)
+        sum_so = _r2(o_a + o_b + o_c)
+        sum_sp = 0.0
+
+        for meta, st, sa, so in seg_vals:
+            sp = _r2(sa - so)
+            sum_sp = _r2(sum_sp + sp)
+            rec = {
+                "month_idx": r["month_idx"],
+                "month": r["month"],
+                "quarter": r["quarter"],
+                "regional_code": rc,
+                "regional_name": r["regional_name"],
+                "branch_code": bc,
+                "branch_name": r["branch_name"],
+                "segment_code": meta["code"],
+                "segment_name": meta["name"],
+                "target_rev": st,
+                "actual_rev": sa,
+                "opex": so,
+                "operating_profit": sp,
+                "gap_rev": _r2(sa - st),
+                "achievement_pct": _r2((sa / st) * 100.0 if st else 0.0),
+                "margin_pct": _r2((sp / sa) * 100.0 if sa else 0.0),
+                "share_actual_pct": _r2((sa / a_tot) * 100.0 if a_tot else 0.0),
+            }
+            branch_segments_monthly.append(rec)
+
+            key = (bc, meta["code"])
+            if key not in seg_fy_map:
+                seg_fy_map[key] = {
+                    "branch_code": bc,
+                    "branch_name": r["branch_name"],
+                    "regional_code": rc,
+                    "regional_name": r["regional_name"],
+                    "segment_code": meta["code"],
+                    "segment_name": meta["name"],
+                    "target_rev": 0.0,
+                    "actual_rev": 0.0,
+                    "opex": 0.0,
+                    "operating_profit": 0.0,
+                }
+            sf = seg_fy_map[key]
+            sf["target_rev"] = _r2(sf["target_rev"] + st)
+            sf["actual_rev"] = _r2(sf["actual_rev"] + sa)
+            sf["opex"] = _r2(sf["opex"] + so)
+            sf["operating_profit"] = _r2(sf["operating_profit"] + sp)
+
+        seg_diffs = [
+            abs(sum_st - t_tot),
+            abs(sum_sa - a_tot),
+            abs(sum_so - o_tot),
+            abs(sum_sp - p_tot),
+        ]
+        seg_max_abs_diff = max(seg_max_abs_diff, round(max(seg_diffs), 6))
+
+    branch_actual_fy = {x["branch_code"]: x for x in branches_fy}
+    branch_segments_fy: list[dict[str, Any]] = []
+    for bc, sc in sorted(seg_fy_map):
+        sf = seg_fy_map[(bc, sc)]
+        b_ref = branch_actual_fy[bc]
+        branch_segments_fy.append({
+            "branch_code": sf["branch_code"],
+            "branch_name": sf["branch_name"],
+            "regional_code": sf["regional_code"],
+            "regional_name": sf["regional_name"],
+            "segment_code": sf["segment_code"],
+            "segment_name": sf["segment_name"],
+            "target_rev": sf["target_rev"],
+            "actual_rev": sf["actual_rev"],
+            "opex": sf["opex"],
+            "operating_profit": sf["operating_profit"],
+            "gap_rev": _r2(sf["actual_rev"] - sf["target_rev"]),
+            "achievement_pct": _r2((sf["actual_rev"] / sf["target_rev"]) * 100.0 if sf["target_rev"] else 0.0),
+            "margin_pct": _r2((sf["operating_profit"] / sf["actual_rev"]) * 100.0 if sf["actual_rev"] else 0.0),
+            "share_actual_pct": _r2((sf["actual_rev"] / b_ref["actual_rev"]) * 100.0 if b_ref["actual_rev"] else 0.0),
+        })
+
+    for bc, b_ref in branch_actual_fy.items():
+        b_segs = [x for x in branch_segments_fy if x["branch_code"] == bc]
+        fy_diffs = [
+            abs(_r2(sum(x["target_rev"] for x in b_segs)) - b_ref["target_rev"]),
+            abs(_r2(sum(x["actual_rev"] for x in b_segs)) - b_ref["actual_rev"]),
+            abs(_r2(sum(x["opex"] for x in b_segs)) - b_ref["opex"]),
+            abs(_r2(sum(x["operating_profit"] for x in b_segs)) - b_ref["operating_profit"]),
+        ]
+        seg_max_abs_diff = max(seg_max_abs_diff, round(max(fy_diffs), 6))
+
+    # FY 4-tier reconciliation diffs
     sum_b_target = _r2(sum(x["target_rev"] for x in branches_fy))
     sum_b_actual = _r2(sum(x["actual_rev"] for x in branches_fy))
     sum_b_profit = _r2(sum(x["operating_profit"] for x in branches_fy))
@@ -275,6 +414,7 @@ def generate_mart(seed: int = 20261230) -> dict[str, Any]:
     sum_r_profit = _r2(sum(x["operating_profit"] for x in regionals_fy))
 
     recon = {
+        "segment_vs_branch_max_abs_diff": seg_max_abs_diff,
         "branch_vs_regional_target_diff": _r2(sum_b_target - sum_r_target),
         "branch_vs_regional_actual_diff": _r2(sum_b_actual - sum_r_actual),
         "branch_vs_regional_profit_diff": _r2(sum_b_profit - sum_r_profit),
@@ -315,10 +455,13 @@ def generate_mart(seed: int = 20261230) -> dict[str, Any]:
             "branch_count": len(branches_fy),
         },
         "reconciliation": recon,
+        "segments_meta": [{"code": s["code"], "name": s["name"]} for s in SEGMENTS],
         "regionals_fy": regionals_fy,
         "branches_fy": branches_fy,
+        "branch_segments_fy": branch_segments_fy,
         "monthly_management": monthly_mgmt,
         "monthly_records": monthly_records,
+        "branch_segments_monthly": branch_segments_monthly,
     }
 
 
@@ -346,7 +489,7 @@ def write_outputs(mart: dict[str, Any], out_dir: Path = OUTPUT_DIR) -> tuple[Pat
         f"- **Laba Operasi:** Rp {mf['operating_profit']:,.2f} M (Margin {mf['margin_pct']:.2f}%)",
         f"- **Kualitas Kolektibilitas:** {mf['collectibility_pct']:.2f}% lancar (PAR-30: {mf['par30_pct']:.2f}%)",
         f"- **Komposisi Cabang:** {mf['status_counts']['Top Performer']} Top Performer | {mf['status_counts']['On Track']} On Track | {mf['status_counts']['Watchlist']} Watchlist",
-        f"- **Rekonsiliasi 3-Tier (15 Cabang = 5 Regional = Total):** `{rc['status']}` (`max_abs_diff={rc['max_abs_diff']:.4f}`)",
+        f"- **Rekonsiliasi 4-Tier (3 Segmen x 15 Cabang = 5 Regional = Total):** `{rc['status']}` (`max_abs_diff={rc['max_abs_diff']:.4f}`)",
         "",
         "## Top 3 Cabang",
         "| Kode | Cabang | Regional | Realisasi (Rp M) | Pencapaian | Margin | PAR-30 |",

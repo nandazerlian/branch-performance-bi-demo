@@ -8,7 +8,7 @@
 - **Laba Operasi:** Rp 1,600.41 M (Margin 33.99%)
 - **Kualitas Kolektibilitas:** 97.59% lancar (PAR-30: 2.41%)
 - **Komposisi Cabang:** 5 Top Performer | 7 On Track | 3 Watchlist
-- **Rekonsiliasi 3-Tier (15 Cabang = 5 Regional = Total):** `PASS` (`max_abs_diff=0.0000`)
+- **Rekonsiliasi 4-Tier (3 Segmen x 15 Cabang = 5 Regional = Total):** `PASS` (`max_abs_diff=0.0000`)
 
 ## Top 3 Cabang
 | Kode | Cabang | Regional | Realisasi (Rp M) | Pencapaian | Margin | PAR-30 |

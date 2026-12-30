@@ -52,6 +52,32 @@ def test_status_classification_and_watchlist_detection() -> None:
     assert sum(sc.values()) == 15
 
 
+def test_segment_breakdown_reconciles_to_each_branch_exact_zero() -> None:
+    mart = engine.generate_mart()
+    assert len(mart["branch_segments_fy"]) == 45
+    assert len(mart["branch_segments_monthly"]) == 15 * 12 * 3
+    assert math.isclose(mart["reconciliation"]["segment_vs_branch_max_abs_diff"], 0.0, abs_tol=1e-6)
+
+    for b in mart["branches_fy"]:
+        bc = b["branch_code"]
+        fy_segs = [s for s in mart["branch_segments_fy"] if s["branch_code"] == bc]
+        assert len(fy_segs) == 3
+        for col in ("target_rev", "actual_rev", "opex", "operating_profit"):
+            diff = abs(round(sum(s[col] for s in fy_segs), 2) - b[col])
+            assert math.isclose(diff, 0.0, abs_tol=1e-6), f"{bc} FY {col} diff={diff}"
+
+    for m in mart["monthly_records"]:
+        bc, mi = m["branch_code"], m["month_idx"]
+        m_segs = [
+            s for s in mart["branch_segments_monthly"]
+            if s["branch_code"] == bc and s["month_idx"] == mi
+        ]
+        assert len(m_segs) == 3
+        for col in ("target_rev", "actual_rev", "opex", "operating_profit"):
+            diff = abs(round(sum(s[col] for s in m_segs), 2) - m[col])
+            assert math.isclose(diff, 0.0, abs_tol=1e-6), f"{bc} M{mi} {col} diff={diff}"
+
+
 def test_generated_outputs_exist_and_zero_cdn() -> None:
     mart_file = ROOT / "output" / "branch_bi_mart.json"
     summary_file = ROOT / "output" / "MANAGEMENT_SUMMARY.md"
